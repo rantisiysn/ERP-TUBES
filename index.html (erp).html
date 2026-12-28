@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PT Megah Abadi ERP — PP &amp; FI</title>
+<meta name="claude:search" content="ERP manufaktur perhiasan emas dan perak untuk modul Production Planning dan Finance Accounting. Pengguna menjalankan MRP, membuat SPK, mengeluarkan material, menerima barang jadi, lalu melihat jurnal otomatis, AR, AP, dan laporan keuangan. Terhubung LIVE ke REST API MM dan SD PT Megah Abadi dengan fallback mode simulasi offline.">
+<style>
+:root{--bg:#FAFAFA;--sf:#fff;--tx:#18181B;--mu:#71717a;--bd:#e4e4e7;--ac:#18181B;--ac2:#f4f4f5;--ok:#15803d;--okbg:#dcfce7;--er:#c0392b;--bl:#57534e;--pk:#D97706;--warnbg:#fef3c7;--warntx:#92400e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#18181B;--sf:#27272a;--tx:#FAFAFA;--mu:#a1a1aa;--bd:#3f3f46;--ac:#E7E5E4;--ac2:#3f3f46;--ok:#5ccf86;--okbg:rgba(21,128,61,.22);--er:#ff8a80;--bl:#A8A29E;--pk:#F59E0B;--warnbg:rgba(217,119,6,.22);--warntx:#fcd34d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#18181B;--sf:#27272a;--tx:#FAFAFA;--mu:#a1a1aa;--bd:#3f3f46;--ac:#E7E5E4;--ac2:#3f3f46;--ok:#5ccf86;--okbg:rgba(21,128,61,.22);--er:#ff8a80;--bl:#A8A29E;--pk:#F59E0B;--warnbg:rgba(217,119,6,.22);--warntx:#fcd34d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--sf);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;color:var(--ac)}header span{color:var(--mu);font-size:12px}
+nav{display:flex;gap:4px;padding:8px 12px;overflow-x:auto;background:var(--sf);border-bottom:1px solid var(--bd)}
+nav button{white-space:nowrap;background:none;border:0;color:var(--mu);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac2);color:var(--ac);font-weight:600}
+main{padding:14px;max-width:1150px;margin:auto}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.k{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px}.k b{display:block;font-size:19px;color:var(--ac)}.k small{color:var(--mu)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}th{font-size:12px;color:var(--mu);font-weight:600}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:6px 11px;cursor:pointer;font:inherit;margin:2px}button.s{background:var(--ac2);color:var(--ac)}button.b:disabled{opacity:.5;cursor:wait}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--ac2);color:var(--ac)}.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warntx)}.tag.er{color:var(--er)}.tag.bl{color:var(--bl)}
+.mu{color:var(--mu)}.r{text-align:right}.bar{display:inline-block;width:80px;height:8px;background:var(--bd);border-radius:4px;vertical-align:middle}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--sf);border-right:1px solid var(--bd);padding:16px 12px;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:100vh;overflow-y:auto}
+.brand{font-weight:700;font-size:15px;color:var(--ac);padding:4px 8px 14px}.brand small{display:block;color:var(--mu);font-weight:400;font-size:11px}
+nav{flex-direction:column;border:0;padding:0;background:none;gap:2px;overflow:visible}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px}nav button span{width:20px;text-align:center}nav button:hover{background:var(--bg)}
+.gl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding:14px 10px 4px}
+.n{margin-left:auto;font-style:normal;font-size:11px;background:var(--ac);color:#fff;border-radius:99px;padding:0 7px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:12px 24px}header h1{font-size:20px;color:var(--tx)}
+main{padding:20px 24px}.card{border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}.k{border-left:4px solid var(--ac)}
+th{text-transform:uppercase;font-size:11px;letter-spacing:.04em}tr:hover td{background:var(--bg)}
+button.b{padding:7px 13px;font-weight:600}button.b:hover{opacity:.88}
+.hint{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--ac2);border:1px solid var(--ac);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.stp{display:flex;gap:4px;margin:6px 0 10px;flex-wrap:wrap}.stp span{flex:1;min-width:70px;text-align:center;padding:6px 4px;font-size:11px;border-radius:8px;background:var(--bg);color:var(--mu);border:1px solid var(--bd)}.stp .d{background:var(--ac);color:#fff;border-color:var(--ac)}.stp .c{border-color:var(--ac);color:var(--ac);font-weight:700}
+.inp{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px}
+.api-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+details.offline-box{border:1px dashed var(--bd);border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--bg)}
+details.offline-box summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--mu)}
+@media(max-width:800px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--bd);padding:8px}.brand{padding:2px 8px}nav{flex-direction:row;overflow-x:auto}nav button{width:auto;white-space:nowrap}.gl{display:none}header{padding:10px 14px}main{padding:12px}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button.b:not(.s),:root:not([data-theme="light"]) .n,:root:not([data-theme="light"]) .stp .d{color:#15133a}}
+:root[data-theme="dark"] button.b:not(.s),:root[data-theme="dark"] .n,:root[data-theme="dark"] .stp .d{color:#15133a}
+.n{background:var(--pk)}.k{border-left-color:var(--pk)}nav button.on{box-shadow:inset 3px 0 0 var(--pk)}
+.card{box-shadow:none}.k{border-left-width:3px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:9px 14px;border-radius:10px;display:none;max-width:90vw;z-index:9}
+</style></head><body>
+<div class="app"><aside><div class="brand">💎 PT Megah Abadi<small>ERP · Production Planning &amp; Finance</small></div><nav id="nav"></nav></aside><div><header><h1 id="pt"></h1><span id="connPill" class="tag warn" style="margin-left:auto">MM &amp; SD: Memeriksa API...</span><button class="b s" id="hdrSyncBtn" data-a="sync">↻ Sinkronkan MM &amp; SD</button><button class="b s" onclick="toggleTheme()" aria-label="Ganti tema">◐</button></header><main id="m"></main></div></div><div id="toast"></div>
+<script>
+const KEY="megah-pp-fi-v2",URL_KEY="megah-pp-fi-api-url",APIKEY_KEY="megah-pp-fi-api-key",AUTOSYNC_KEY="megah-pp-fi-autosync";
+const DEFAULT_API_URL="https://erp-tim-sikat.vercel.app",DEFAULT_API_KEY="megah-abadi-sikat-2026",POLL_MS=12000;
+const $=id=>document.getElementById(id);
+const N=(n,d=2)=>(+n).toLocaleString("id-ID",{maximumFractionDigits:d}),R=n=>"Rp "+N(n,0);
+const ds=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)};
+const ACC={1100:"Kas & Bank",1200:"Piutang Usaha (AR)",1300:"Persediaan RM/SC",1310:"Barang Dalam Proses (WIP)",1320:"Persediaan FG",2100:"Utang Usaha (AP)",2110:"GR/IR",2300:"Utang Upah Produksi",3000:"Modal",4000:"Pendapatan Penjualan",5000:"HPP"};
+
+let API_URL=(localStorage.getItem(URL_KEY)||DEFAULT_API_URL).replace(/\/+$/,"");
+let API_KEY=localStorage.getItem(APIKEY_KEY)||DEFAULT_API_KEY;
+let AUTO_SYNC=localStorage.getItem(AUTOSYNC_KEY)!=="0";
+let API_STATE={live:false,driver:"",lastSync:null,busy:false,error:"",lastSig:""};
+let pollTimer=null;
+
+function seed(){
+  const it={
+    "RM-AU":{n:"Emas Murni",u:"g",c:1480000},
+    "RM-AG":{n:"Perak Murni",u:"g",c:21000},
+    "SC-BTU":{n:"Batu Zirkon",u:"butir",c:150000,w:0.05},
+    "FG-CIN-001":{n:"Cincin Emas Solitaire",u:"pcs",p:9412500},
+    "FG-GEL-002":{n:"Gelang Klasik 16K",u:"pcs",p:11450000}
+  };
+  const s={
+    it,
+    st:[
+      {item:"RM-AU",lot:"L-AU-01",q:250,uc:1480000,location:"WH-PUSAT"},
+      {item:"RM-AG",lot:"L-AG-01",q:800,uc:21000,location:"WH-PUSAT"},
+      {item:"SC-BTU",lot:"L-BTU-01",q:200,uc:150000,location:"WH-PUSAT"}
+    ],
+    bom:[
+      {item:"FG-CIN-001",ver:"v1",st:"aktif",l:[{c:"RM-AU",q:3.2},{c:"RM-AG",q:0.4},{c:"SC-BTU",q:1}]},
+      {item:"FG-GEL-002",ver:"v0-sample",st:"sample",l:[{c:"RM-AG",q:18},{c:"RM-AU",q:0.5}]}
+    ],
+    rt:[
+      {wc:"R&D",lt:1,h:0.3,cap:16,rate:60000},
+      {wc:"Molding",lt:2,h:0.4,cap:24,rate:50000},
+      {wc:"Produksi",lt:3,h:0.6,cap:40,rate:45000}
+    ],
+    so:[
+      {id:"SO-2026-001",cust:"Toko Emas Sinar",item:"FG-CIN-001",q:50,due:ds(14),sd:"Disetujui"},
+      {id:"SO-2026-002",cust:"Butik Permata",item:"FG-GEL-002",q:20,due:ds(21),sd:"Disetujui"}
+    ],
+    spk:[],pr:[],po:[],ap:[],ar:[],j:[],log:[],
+    synced:{grs:[],ars:[],arPaid:[]}
+  };
+  post(s,"Saldo awal","OPEN","Saldo awal",[{a:1100,d:1e9,c:0},{a:1300,d:416800000,c:0},{a:3000,d:0,c:1416800000}]);
+  return s;
+}
+function post(s,src,ref,memo,l){
+  const d=l.reduce((a,x)=>a+x.d,0),c=l.reduce((a,x)=>a+x.c,0);
+  if(Math.abs(d-c)>1)throw Error("Jurnal tidak balance");
+  s.j.push({id:"JE-"+String(s.j.length+1).padStart(4,"0"),dt:ds(),src,ref,memo,l});
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S=seed();
+if(!S.synced)S.synced={grs:[],ars:[],arPaid:[]};
+if(!S.synced.arPaid)S.synced.arPaid=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const J=(src,ref,memo,l)=>post(S,src,ref,memo,l);
+const LOG=(i,x)=>{S.log.unshift({t:new Date().toLocaleTimeString("id-ID"),i,x});S.log=S.log.slice(0,50)};
+const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",4200)};
+const ensureItem=(code,name,uom,cost)=>{if(!code)return;if(!S.it[code])S.it[code]={n:name||code,u:uom||"pcs",c:+(cost||0),p:+(cost||0)};else if(cost&&!S.it[code].c)S.it[code].c=+cost};
+const on=c=>S.st.filter(l=>l.item==c).reduce((a,l)=>a+(+l.q||0),0);
+const rsv=c=>S.spk.filter(s=>s.st=="Released").reduce((a,s)=>a+s.req.filter(r=>r.c==c).reduce((x,r)=>x+r.q,0),0);
+const av=c=>on(c)-rsv(c);
+function take(c,q){let cost=0,r=q;for(const l of S.st.filter(l=>l.item==c&&l.q>0)){const t=Math.min(l.q,r);l.q-=t;r-=t;cost+=t*l.uc;if(r<=0)break}if(r>0.0001)throw Error("Stok "+c+" kurang");return cost}
+const bal=a=>S.j.flatMap(j=>j.l).filter(l=>l.a==a).reduce((s,l)=>s+l.d-l.c,0);
+const wt=b=>b.l.reduce((a,l)=>a+(S.it[l.c]?.u=="g"?l.q:l.q*(S.it[l.c]?.w||0)),0);
+const nm=c=>c+" · "+(S.it[c]?.n||c);
+const T=(h,r)=>`<div class=tw><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.length?r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join("")}</tr>`).join(""):`<tr><td colspan=${h.length} class=mu>Belum ada data</td></tr>`}</table></div>`;
+const Bt=(a,t,c="")=>`<button class="b ${c}" data-a="${a}">${t}</button>`,tag=(t,c="")=>`<span class="tag ${c}">${t}</span>`;
+const bar=p=>`<span class=bar><i style="width:${Math.min(100,p*100)}%"></i></span> ${Math.round(p*100)}%`;
+const logT=()=>T(["Waktu","IF","Kejadian"],S.log.slice(0,14).map(l=>[l.t,tag(l.i,"bl"),l.x]));
+
+// =============================================================================
+// LIVE API CLIENT (MM & SD Laravel Integration)
+// =============================================================================
+function buildApiUrl(path){
+  const sep=path.includes("?")?"&":"?";
+  return API_URL+path+(API_KEY?sep+"api_key="+encodeURIComponent(API_KEY):"");
+}
+
+async function apiFetch(path,opts={}){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),15000);
+  const method=(opts.method||"GET").toUpperCase();
+  const fullUrl=buildApiUrl(path);
+  try{
+    // Simple GET requests avoid custom headers (X-ERP-API-KEY) so browsers skip CORS preflight even on file://
+    const headers=Object.assign({"Accept":"application/json"},opts.headers||{});
+    if(method!=="GET"){
+      if(API_KEY)headers["X-ERP-API-KEY"]=API_KEY;
+      if(opts.body&&!headers["Content-Type"])headers["Content-Type"]="application/json";
+    }
+    const res=await fetch(fullUrl,{...opts,method,mode:"cors",headers,signal:ctrl.signal});
+    const text=await res.text();
+    let json=null;try{json=JSON.parse(text)}catch(e){}
+    if(!res.ok){
+      const detail=(json&&json.message)||res.statusText||"Error";
+      throw new Error(`HTTP ${res.status} (${path}): ${detail}`);
+    }
+    if(!json)throw new Error(`HTTP ${res.status} (${path}): Respons bukan JSON valid`);
+    return json;
+  }catch(e){
+    if(e.name==="AbortError")throw new Error(`Timeout (>15 dtk) menghubungi ${API_URL}${path}`);
+    if(e instanceof TypeError)throw new Error(`Tidak dapat terhubung ke ${API_URL}${path} (${e.message} — cek CORS/jaringan)`);
+    throw e;
+  }finally{clearTimeout(timer)}
+}
+
+function updateConnUi(){
+  const pill=$("connPill");
+  if(!pill)return;
+  if(API_STATE.live){
+    pill.className="tag ok";
+    const drv=API_STATE.driver?" ("+API_STATE.driver+")":"";
+    const autoTxt=AUTO_SYNC?" · Auto 12d":"";
+    pill.textContent="MM & SD: Live API"+drv+autoTxt;
+    pill.title="Terhubung ke "+API_URL+(API_STATE.lastSync?" • Sinkron terakhir: "+API_STATE.lastSync:"");
+  }else{
+    pill.className="tag warn";
+    pill.textContent="MM & SD: Mode Simulasi";
+    pill.title=API_STATE.error||"Belum terhubung ke API";
+  }
+  const btn=$("hdrSyncBtn");
+  if(btn)btn.disabled=API_STATE.busy;
+}
+
+async function checkApiHealth(){
+  try{
+    const h=await apiFetch("/api/integration/health");
+    API_STATE.live=(h&&h.status==="ok");
+    API_STATE.driver=h?.db_driver||"";
+    API_STATE.error=API_STATE.live?"":"Respons health check tidak valid";
+  }catch(e){
+    API_STATE.live=false;
+    API_STATE.error=e.message||"Tidak dapat menjangkau server";
+  }
+  updateConnUi();
+  return API_STATE.live;
+}
+
+async function syncFromApi(silent=false,isPoll=false){
+  if(API_STATE.busy)return;
+  // Avoid interrupting user while editing URL/API key inputs during background poll
+  if(isPoll&&document.activeElement&&document.activeElement.tagName==="INPUT")return;
+  API_STATE.busy=true;updateConnUi();
+  try{
+    if(!isPoll||!API_STATE.live||!API_STATE.driver){
+      const ok=await checkApiHealth();
+      if(!ok){
+        if(!silent)toast("Gagal koneksi API: "+(API_STATE.error||"offline")+" — berjalan di Mode Simulasi.");
+        if(!isPoll)render();
+        return;
+      }
+    }
+    const snap=await apiFetch("/api/integration/snapshot");
+    if(!snap||!snap.ok)throw new Error("Respons snapshot tidak valid");
+    API_STATE.live=true;API_STATE.error="";
+
+    const sig=JSON.stringify({
+      so:(snap.sales_orders||[]).map(x=>[x.id,x.status,x.pp_status,x.billed]),
+      st:(snap.stocks||[]).map(x=>[x.lot,x.location,x.q]),
+      pr:(snap.purchase_requisitions||[]).map(x=>[x.id,x.c,x.st]),
+      ap:(snap.goods_receipts_ap||[]).map(x=>[x.id,x.fi_ap_status,x.match_status]),
+      ar:(snap.billing_invoices||[]).map(x=>[x.id,x.ar_status,x.paid])
+    });
+    const changed=sig!==API_STATE.lastSig;
+    API_STATE.lastSig=sig;
+
+    // 1. Sync IF-03: Active MM Stock Lots
+    if(Array.isArray(snap.stocks)){
+      snap.stocks.forEach(l=>ensureItem(l.item,l.material_name,l.uom,l.uc));
+      S.st=snap.stocks.map(l=>({item:l.item,mm_code:l.mm_code,lot:l.lot,q:+l.q,alt_q:l.alt_q,uc:+l.uc,location:l.location,spk:l.spk}));
+    }
+
+    // 2. Sync IF-01: Sales Orders from SD (preserve local MRP plan!)
+    if(Array.isArray(snap.sales_orders)&&snap.sales_orders.length){
+      const oldMap=new Map(S.so.map(x=>[x.id,x]));
+      S.so=snap.sales_orders.map(r=>{
+        ensureItem(r.item,r.material_name,"pcs",0);
+        const prev=oldMap.get(r.id);
+        return {
+          id:r.id,cust:r.cust,item:r.item,mm_code:r.mm_code,q:+r.q,due:r.due,
+          sd:r.sd,status:r.status,pp_status:r.pp_status,pp_promise_date:r.pp_promise_date,pp_spk_number:r.pp_spk_number,
+          billed:!!r.billed,plan:prev?.plan||null
+        };
+      });
+    }
+
+    // 3. Sync IF-04: Purchase Requisitions from MM
+    if(Array.isArray(snap.purchase_requisitions)){
+      S.pr=snap.purchase_requisitions.map(p=>({id:p.id,c:p.c,mm_code:p.mm_code,q:+p.q,so:p.so,st:p.st,raw_status:p.raw_status}));
+    }
+
+    // 4. Sync IF-06: Goods Receipts & AP from MM (auto-post GR/IR journal once per GR!)
+    let newGrs=0;
+    if(Array.isArray(snap.goods_receipts_ap)){
+      S.ap=snap.goods_receipts_ap.map(g=>{
+        const st=g.fi_ap_status==="PAID"?"Lunas":g.fi_ap_status==="POSTED_AP"?"Terposting":g.match_status==="MISMATCH"?"Selisih":"Belum dicocokkan";
+        if(g.exp>0&&!S.synced.grs.includes(g.gr_number)){
+          S.synced.grs.push(g.gr_number);
+          J("MM→FI",g.gr_number,"GR "+g.po+" ("+g.item+")",[{a:1300,d:g.exp,c:0},{a:2110,d:0,c:g.exp}]);
+          newGrs++;
+        }
+        return {id:g.id,invoice_id:g.invoice_id,gr_number:g.gr_number,po:g.po,supplier:g.supplier,item:g.item,qty:g.qty,exp:+g.exp,amt:+g.amt,st};
+      });
+    }
+
+    // 5. Sync IF-08: Billing Invoices from SD (auto-post AR, Revenue & HPP once per invoice!)
+    let newArs=0;
+    if(Array.isArray(snap.billing_invoices)){
+      S.ar=snap.billing_invoices.map(b=>{
+        if(b.amt>0&&!S.synced.ars.includes(b.id)){
+          S.synced.ars.push(b.id);
+          J("SD→FI",b.id,"Billing "+b.so+": piutang & pendapatan",[{a:1200,d:b.amt,c:0},{a:4000,d:0,c:b.amt}]);
+          if(b.cost>0){
+            J("SD→FI",b.id,"HPP "+b.so,[{a:5000,d:b.cost,c:0},{a:1320,d:0,c:b.cost}]);
+          }
+          newArs++;
+        }
+        if(b.paid&&b.amt>0&&!S.synced.arPaid.includes(b.id)){
+          S.synced.arPaid.push(b.id);
+          J("FI",b.id,"Pelunasan AR "+b.so,[{a:1100,d:b.amt,c:0},{a:1200,d:0,c:b.amt}]);
+        }
+        return {id:b.id,so:b.so,cust:b.cust,item:b.item,amt:+b.amt,cost:+b.cost,due:b.due,paid:b.paid?1:0};
+      });
+    }
+
+    API_STATE.lastSync=new Date().toLocaleTimeString("id-ID");
+    if(!isPoll||changed||newGrs||newArs){
+      LOG("SYNC",(isPoll?"[Auto] ":"")+"Live API MM & SD sinkron ("+S.so.length+" SO, "+S.st.length+" lot, "+S.ap.length+" AP, "+S.ar.length+" AR)");
+    }
+    if(!silent){
+      const extra=(newGrs||newArs)?` (+${newGrs} jurnal GR, +${newArs} jurnal Billing)`:"";
+      toast("Sinkronisasi Live API MM & SD berhasil!"+extra);
+    }else if(isPoll&&(newGrs||newArs)){
+      toast(`Update realtime MM & SD (+${newGrs} GR, +${newArs} Billing)`);
+    }
+    save();
+    if(!isPoll||changed||tab==="int")render();
+  }catch(e){
+    API_STATE.live=false;API_STATE.error=e.message;
+    if(!silent)toast("Gagal sinkronisasi API: "+e.message+" (fallback simulasi)");
+  }finally{
+    API_STATE.busy=false;updateConnUi();
+  }
+}
+
+function startAutoPolling(){
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(()=>{
+    if(AUTO_SYNC&&!document.hidden&&!API_STATE.busy){
+      syncFromApi(true,true);
+    }
+  },POLL_MS);
+}
+
+// =============================================================================
+// ACTIONS (Live API Push + Graceful Offline Fallback)
+// =============================================================================
+const ACT={
+  tab(t){tab=t},
+  async sync(){await syncFromApi(false,false)},
+  toggleAutoSync(){
+    AUTO_SYNC=!AUTO_SYNC;
+    localStorage.setItem(AUTOSYNC_KEY,AUTO_SYNC?"1":"0");
+    toast(AUTO_SYNC?"Auto-Sync aktif (tiap 12 detik)":"Auto-Sync dimatikan (sinkron manual)");
+  },
+  async saveApi(){
+    const u=($("apiUrlInp")?.value||DEFAULT_API_URL).trim().replace(/\/+$/,"");
+    const k=($("apiKeyInp")?.value||DEFAULT_API_KEY).trim();
+    API_URL=u||DEFAULT_API_URL;API_KEY=k||DEFAULT_API_KEY;
+    localStorage.setItem(URL_KEY,API_URL);localStorage.setItem(APIKEY_KEY,API_KEY);
+    await syncFromApi(false);
+  },
+  async setApiPreset(u){
+    API_URL=u.replace(/\/+$/,"");localStorage.setItem(URL_KEY,API_URL);
+    render();await syncFromApi(false);
+  },
+  newso(){
+    const f=["FG-CIN-001","FG-GEL-002"][S.so.length%2],q=[120,30,80][S.so.length%3];
+    const so={id:"SO-2026-"+String(S.so.length+1).padStart(3,"0"),cust:["Toko Emas Sinar","Butik Permata","Cabang Bandung"][S.so.length%3],item:f,q,due:ds(14),sd:"Disetujui"};
+    S.so.push(so);LOG("IF-01","[Simulasi] SD→PP: "+so.id+" "+q+" "+f+" masuk sebagai kebutuhan MRP");
+  },
+  async mrp(id){
+    const so=S.so.find(s=>s.id==id),b=S.bom.find(b=>b.item==so.item&&b.st=="aktif");
+    if(!b)throw Error("BOM "+so.item+" masih berstatus sample atau belum terdaftar. Aktifkan dulu di menu BOM.");
+    const need=Math.max(0,so.q-on(so.item)),req=b.l.map(l=>{const n=+(l.q*need).toFixed(3),a=+av(l.c).toFixed(3);return{c:l.c,n,a,sh:+Math.max(0,n-a).toFixed(3)}});
+    let dur=0,ok=true;
+    S.rt.forEach(r=>{const h=need*r.h;if(h>r.cap*r.lt)ok=false;dur+=Math.max(r.lt,Math.ceil(h/r.cap))});
+    const old=so.plan;so.plan={need,req,dur,pd:ds(dur),ok,spk:old&&old.spk};so.sd="Promise date "+so.plan.pd;
+    LOG("IF-03","MM→PP: stok lot dibaca untuk "+id);
+
+    if(API_STATE.live){
+      try{
+        await apiFetch("/api/integration/sales-orders/"+encodeURIComponent(id)+"/pp-status",{
+          method:"POST",
+          body:JSON.stringify({pp_status:"Promise date "+so.plan.pd,pp_promise_date:so.plan.pd})
+        });
+        LOG("IF-02","[LIVE] PP→SD: promise date "+so.plan.pd+" dikirim ke "+id);
+      }catch(e){LOG("IF-02","PP→SD (lokal): "+e.message)}
+
+      let pushedPr=0;
+      for(const r of req.filter(x=>x.sh>0)){
+        try{
+          const res=await apiFetch("/api/integration/purchase-requisitions",{
+            method:"POST",
+            body:JSON.stringify({so_number:id,item_code:r.c,qty:r.sh,notes:"Kekurangan MRP untuk "+id})
+          });
+          S.pr=S.pr.filter(p=>!(p.so==id&&p.c==r.c&&p.st=="Usulan"));
+          S.pr.unshift({id:res.pr_number,c:r.c,q:r.sh,so:id,st:"Usulan"});
+          LOG("IF-04","[LIVE] PP→MM: PR "+res.pr_number+" ("+N(r.sh)+" "+r.c+") masuk ke antrean Approval MM!");
+          pushedPr++;
+        }catch(e){
+          S.pr.push({id:"PR-"+String(S.pr.length+1).padStart(3,"0"),c:r.c,q:r.sh,so:id,st:"Usulan"});
+          LOG("IF-04","PP→MM (fallback): "+e.message);
+        }
+      }
+      toast("MRP selesai & terkirim ke MM/SD!"+(pushedPr?" ("+pushedPr+" PR dibuat di MM)":""));
+    }else{
+      S.pr=S.pr.filter(p=>!(p.so==id&&p.st=="Usulan"));
+      req.filter(r=>r.sh>0).forEach(r=>{S.pr.push({id:"PR-"+String(S.pr.length+1).padStart(3,"0"),c:r.c,q:r.sh,so:id,st:"Usulan"});LOG("IF-04","PP→MM: usulan PR "+N(r.sh)+" "+r.c+" untuk "+id)});
+      LOG("IF-02","PP→SD: promise date "+so.plan.pd+" untuk "+id);
+    }
+  },
+  mk(id){
+    const so=S.so.find(s=>s.id==id),p=so.plan,b=S.bom.find(b=>b.item==so.item&&b.st=="aktif");
+    if(!p||!p.need)throw Error("Tidak ada kebutuhan produksi");
+    const s={id:"SPK-"+String(S.spk.length+1).padStart(3,"0"),so:id,item:so.item,q:p.need,st:"Planned",req:b.l.map(l=>({c:l.c,q:+(l.q*p.need).toFixed(3)})),sg:S.rt.map(r=>({wc:r.wc,done:0})),mat:0,lab:0};
+    S.spk.push(s);p.spk=s.id;tab="spk";
+  },
+  async adv(id){
+    const s=S.spk.find(x=>x.id==id),so=S.so.find(x=>x.id==s.so);
+    if(s.st=="Planned"){
+      const k=s.req.find(r=>av(r.c)<r.q);
+      if(k)throw Error("Material "+k.c+" kurang ("+N(av(k.c))+" tersedia). Penuhi lewat GR dari MM lalu klik Sinkronkan.");
+      s.st="Released";LOG("IF-03","SPK "+id+" dirilis, material direservasi");
+    }else if(s.st=="Released"){
+      let matCost=0;
+      if(API_STATE.live){
+        try{
+          const gi=await apiFetch("/api/integration/goods-issue",{
+            method:"POST",
+            body:JSON.stringify({spk_number:id,items:s.req.map(r=>({item_code:r.c,qty:r.q}))})
+          });
+          matCost=+gi.total_cost;
+          LOG("IF-05","[LIVE] PP→MM: Goods Issue "+id+" potong stok MM senilai "+R(matCost));
+          toast("Goods Issue tercatat LIVE di MM! Stok gudang berkurang.");
+          await syncFromApi(true);
+        }catch(e){
+          throw Error("GI ke MM gagal: "+e.message);
+        }
+      }else{
+        matCost=s.req.reduce((a,r)=>a+take(r.c,r.q),0);
+        LOG("IF-05","PP→MM: Goods Issue "+id+" senilai "+R(matCost));
+      }
+      s.mat=matCost;
+      J("PP→FI",id,"Goods Issue material ke WIP",[{a:1310,d:s.mat,c:0},{a:1300,d:0,c:s.mat}]);
+      s.st="Produksi";
+    }else if(s.sg.some(g=>!g.done)){
+      const i=s.sg.findIndex(g=>!g.done),r=S.rt[i],v=s.q*r.h*r.rate;
+      s.sg[i].done=1;s.lab+=v;
+      J("PP→FI",id,"Upah tahap "+r.wc,[{a:1310,d:v,c:0},{a:2300,d:0,c:v}]);
+      const stTxt="Produksi: tahap "+r.wc+" selesai";
+      if(so)so.sd=stTxt;
+      if(API_STATE.live&&so){
+        try{
+          await apiFetch("/api/integration/sales-orders/"+encodeURIComponent(so.id)+"/pp-status",{
+            method:"POST",body:JSON.stringify({pp_status:stTxt,pp_spk_number:id})
+          });
+          LOG("IF-02","[LIVE] PP→SD: "+id+" tahap "+r.wc+" terkirim ke SD");
+        }catch(e){LOG("IF-02","PP→SD: "+e.message)}
+      }else{
+        LOG("IF-02","PP→SD: "+id+" tahap "+r.wc+" selesai");
+      }
+    }else{
+      const c=s.mat+s.lab;let lotCode="LOT-"+id;
+      if(API_STATE.live){
+        try{
+          const grFg=await apiFetch("/api/integration/goods-receipt-fg",{
+            method:"POST",
+            body:JSON.stringify({spk_number:id,item_code:s.item,qty:s.q,unit_cost:c/s.q})
+          });
+          lotCode=grFg.serial_number||lotCode;
+          LOG("IF-05","[LIVE] PP→MM: GR FG "+s.q+" pcs masuk MM! Serial: "+lotCode+" (SPK "+id+")");
+          if(so){
+            await apiFetch("/api/integration/sales-orders/"+encodeURIComponent(so.id)+"/pp-status",{
+              method:"POST",body:JSON.stringify({pp_status:"FG siap kirim ("+lotCode+")",pp_spk_number:id})
+            }).catch(()=>{});
+          }
+          toast("FG diterima LIVE di MM! Serial baru: "+lotCode);
+        }catch(e){
+          LOG("IF-05","PP→MM GR FG (fallback): "+e.message);
+          S.st.push({item:s.item,lot:lotCode,q:s.q,uc:c/s.q,spk:id});
+        }
+      }else{
+        S.st.push({item:s.item,lot:lotCode,q:s.q,uc:c/s.q,spk:id});
+        LOG("IF-05","PP→MM: GR FG lot "+lotCode+" ("+s.q+" pcs)");
+      }
+      J("PP→FI",id,"WIP ke FG ("+lotCode+")",[{a:1320,d:c,c:0},{a:1310,d:0,c:c}]);
+      s.st="Selesai";if(so)so.sd="FG siap kirim ("+lotCode+")";
+      LOG("IF-07","PP→FI: biaya produksi "+R(c)+", WIP→FG");
+      if(API_STATE.live)await syncFromApi(true);
+    }
+  },
+  bom(i){S.bom[i].st="aktif";S.bom[i].ver="v1";LOG("PP","BOM "+S.bom[i].item+" diaktifkan setelah validasi sample")},
+  bill(id){
+    const so=S.so.find(s=>s.id==id);if(on(so.item)<so.q)throw Error("Stok FG belum cukup untuk pengiriman");
+    const amt=so.q*(S.it[so.item]?.p||4500000),cost=take(so.item,so.q),inv="INV-"+String(S.ar.length+1).padStart(3,"0");
+    S.ar.push({id:inv,so:id,cust:so.cust,amt,due:ds(30),paid:0});
+    J("SD→FI",inv,"Billing "+id+": piutang & pendapatan",[{a:1200,d:amt,c:0},{a:4000,d:0,c:amt}]);
+    J("SD→FI",inv,"HPP "+id,[{a:5000,d:cost,c:0},{a:1320,d:0,c:cost}]);
+    so.sd="Ditagih "+inv;so.billed=1;LOG("IF-08","[Simulasi] SD→FI: "+inv+" "+R(amt)+" → AR, pendapatan, HPP");
+  },
+  async pay(id){
+    const a=S.ar.find(x=>x.id==id);if(!a||a.paid)return;
+    a.paid=1;
+    if(!S.synced.arPaid.includes(id))S.synced.arPaid.push(id);
+    J("FI",id,"Penerimaan pembayaran",[{a:1100,d:a.amt,c:0},{a:1200,d:0,c:a.amt}]);
+    if(API_STATE.live){
+      try{
+        await apiFetch("/api/integration/billing-invoices/"+encodeURIComponent(id)+"/mark-paid",{method:"POST"});
+        LOG("IF-08","[LIVE] FI→SD: "+id+" ditandai PAID (Lunas) di SD Billing & Document Flow!");
+        toast("Pelunasan "+id+" berhasil disinkronkan ke SD!");
+      }catch(e){LOG("IF-08","FI→SD (lokal): "+e.message)}
+    }
+  },
+  gr(k){
+    const c=k=="au"?"RM-AU":"RM-AG",q=k=="au"?100:300,pr=S.it[c].c,v=q*pr,po="PO-"+String(S.po.length+1).padStart(3,"0"),diff=k=="ag";
+    S.po.push({id:po,c,q,pr});S.st.push({item:c,lot:"LOT-"+po,q,uc:pr});
+    J("MM→FI",po,"GR PO "+c,[{a:1300,d:v,c:0},{a:2110,d:0,c:v}]);
+    S.ap.push({id:"AP-"+String(S.ap.length+1).padStart(3,"0"),po,exp:v,amt:diff?v*1.05:v,st:"Belum dicocokkan"});
+    S.pr.forEach(p=>{if(p.c==c&&p.st=="Usulan"&&av(c)>=p.q)p.st="Terpenuhi"});
+    LOG("IF-06","[Simulasi] MM→FI: GR "+po+" → jurnal persediaan & GR/IR");
+  },
+  async match(id){
+    const a=S.ap.find(x=>x.id==id);
+    if(Math.abs(a.amt-a.exp)>1){a.st="Selisih";throw Error("Three-way match gagal: invoice "+R(a.amt)+" ≠ PO×GR "+R(a.exp))}
+    J("FI",id,"Match PO-GR-Invoice",[{a:2110,d:a.exp,c:0},{a:2100,d:0,c:a.exp}]);
+    a.st="Terposting";
+    if(API_STATE.live){
+      const ref=a.invoice_id||a.gr_number||a.po||a.id;
+      try{
+        await apiFetch("/api/integration/supplier-invoices/"+encodeURIComponent(ref)+"/fi-sync",{
+          method:"POST",body:JSON.stringify({fi_ap_status:"POSTED_AP",match_status:"MATCHED"})
+        });
+        LOG("IF-06","[LIVE] FI→MM: "+a.po+" diverifikasi 3-Way Match → POSTED_AP di MIRO!");
+        toast("3-Way Match "+a.po+" tersinkron ke MIRO MM!");
+      }catch(e){LOG("IF-06","FI→MM (lokal): "+e.message)}
+    }
+  },
+  async payap(id){
+    const a=S.ap.find(x=>x.id==id);
+    a.st="Lunas";
+    J("FI",id,"Pembayaran vendor",[{a:2100,d:a.exp,c:0},{a:1100,d:0,c:a.exp}]);
+    if(API_STATE.live){
+      const ref=a.invoice_id||a.gr_number||a.po||a.id;
+      try{
+        await apiFetch("/api/integration/supplier-invoices/"+encodeURIComponent(ref)+"/fi-sync",{
+          method:"POST",body:JSON.stringify({fi_ap_status:"PAID",match_status:"MATCHED"})
+        });
+        LOG("IF-06","[LIVE] FI→MM: Pembayaran vendor "+a.po+" → PAID di MIRO MM!");
+        toast("Status PAID "+a.po+" tersinkron ke MM!");
+      }catch(e){LOG("IF-06","FI→MM (lokal): "+e.message)}
+    }
+  },
+  reset(){
+    if(!ACT.armed){ACT.armed=1;throw Error("Klik Reset sekali lagi untuk menghapus data lokal")}
+    ACT.armed=0;S=seed();tab="dash";toast("Data lokal direset. Klik Sinkronkan untuk menarik data MM/SD lagi.");
+  }
+};
+
+// =============================================================================
+// VIEWS
+// =============================================================================
+const P={
+  dash(){
+    const ar=S.ar.filter(a=>!a.paid).reduce((a,x)=>a+x.amt,0),ap=bal(2100)+bal(2110);
+    const k=[["SO belum ditagih",S.so.filter(s=>!s.billed).length],["SPK aktif",S.spk.filter(s=>s.st!="Selesai").length],["PR usulan",S.pr.filter(p=>p.st=="Usulan").length],["Piutang (AR)",R(ar)],["Utang (AP+GR/IR)",R(-ap)],["Kas & Bank",R(bal(1100))]];
+    const wc=S.rt.map(r=>{const h=S.spk.filter(s=>s.st!="Selesai").reduce((a,s)=>a+(s.sg.find(g=>g.wc==r.wc).done?0:s.q*r.h),0);return[r.wc,N(h,1)+" jam",r.cap*5+" jam/minggu",bar(h/(r.cap*5))]});
+    return hint()+`<div class=g>${k.map(x=>`<div class=k><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div><div class=two><div class=card><h3>Beban kapasitas work center</h3>${T(["WC","Beban","Kapasitas","Utilisasi"],wc)}</div><div class=card><h3>Log integrasi terbaru</h3>${logT()}</div></div>
+    <div class=card><h3>Alur demo terintegrasi (Live MM &amp; SD)</h3><ol class=mu><li>Klik <b>↻ Sinkronkan MM &amp; SD</b> untuk menarik SO, stok lot MM, GR, &amp; Billing Invoice secara realtime</li><li>BOM: aktifkan BOM sample Gelang (FR-07) jika dibutuhkan</li><li>MRP: jalankan MRP pada SO terbuka → kirim promise date (IF-02) &amp; PR otomatis ke MM (IF-04)</li><li>SPK: rilis, Goods Issue potong stok MM (IF-05a), konfirmasi 3 tahap (IF-02), terima FG buat serial di MM (IF-05b)</li><li>AR / AP: verifikasi 3-Way Match &amp; pelunasan (IF-06 &amp; IF-08) lalu cek Jurnal &amp; Laporan</li></ol>${Bt("sync","↻ Sinkronkan MM & SD")}${Bt("reset","Reset data lokal","s")}</div>`;
+  },
+  int(){
+    const statusBanner=API_STATE.live
+      ? `${tag("Terhubung Live API","ok")} <span class=mu>Endpoint: <b>${API_URL}</b> · DB: <b>${API_STATE.driver||"pgsql"}</b>${API_STATE.lastSync?" · Sinkron: "+API_STATE.lastSync:""}</span>`
+      : `${tag("Mode Simulasi Offline","warn")} <span class=mu>${API_STATE.error||"Server MM & SD belum terhubung."}</span>`;
+    return `<div class=card><h3>Koneksi Live REST API — MM &amp; SD (Tim Sikat)</h3>
+      <div style="margin-bottom:8px">${statusBanner}</div>
+      <div class="api-row">
+        <input id="apiUrlInp" class="inp" style="flex:1;min-width:260px" value="${API_URL}" placeholder="https://erp-tim-sikat.vercel.app">
+        <input id="apiKeyInp" class="inp" style="width:210px" value="${API_KEY}" placeholder="X-ERP-API-KEY">
+        ${Bt("saveApi","Simpan &amp; Tes Koneksi")}
+        ${Bt("sync","↻ Sinkronkan MM &amp; SD","s")}
+      </div>
+      <div class="api-row" style="font-size:12px">
+        <span class=mu>Preset cepat:</span>
+        ${Bt("setApiPreset|https://erp-tim-sikat.vercel.app","Vercel Production","s")}
+        ${Bt("setApiPreset|http://127.0.0.1:8000","Lokal (127.0.0.1:8000)","s")}
+        ${Bt("toggleAutoSync",AUTO_SYNC?"Auto-Sync 12 dtk: ON":"Auto-Sync 12 dtk: OFF","s")}
+      </div>
+      <details class="offline-box"><summary>Simulasi Offline (Jika API Mati)</summary>
+        <div style="margin-top:8px">
+          ${Bt("newso","+ Terima SO baru (IF-01)","s")}
+          ${Bt("gr|au","GR PO emas 100 g (sesuai)","s")}
+          ${Bt("gr|ag","GR PO perak 300 g (selisih 5%)","s")}
+        </div>
+      </details>
+    </div>
+    <div class=two>
+      <div class=card><h3>SD: Sales Order dan Billing (IF-01 / IF-02 / IF-08)</h3>${T(["SO","Customer","Item","Qty","Status SD / PP",""],S.so.map(s=>[s.id,s.cust,s.item+(s.mm_code&&s.mm_code!=s.item?` <span class=mu>(${s.mm_code})</span>`:""),s.q,s.sd,!s.billed&&!API_STATE.live&&on(s.item)>=s.q?Bt("bill|"+s.id,"Terima invoice (IF-08)"):(s.billed?tag("Billed","ok"):"")]))}</div>
+      <div class=card><h3>MM: Stok Lot &amp; Purchase Requisition (IF-03 / IF-04)</h3>${T(["Item","Lot / Serial","Lokasi","Qty","Nilai/unit"],S.st.filter(l=>l.q>0).map(l=>[nm(l.item),l.lot,l.location||"WH-PUSAT",N(l.q),R(l.uc)]))}${T(["PR","Item","Qty","SO","Status"],S.pr.map(p=>[p.id,p.c,N(p.q),p.so,tag(p.st,p.st=="Usulan"?"er":"ok")]))}</div>
+    </div>
+    <div class=card><h3>Log Integrasi IF-01 sampai IF-08</h3>${logT()}</div>`;
+  },
+  bom(){
+    return S.bom.map((b,i)=>`<div class=card><h3>${nm(b.item)} ${tag(b.ver)} ${tag(b.st,b.st=="aktif"?"ok":"er")}</h3>${T(["Komponen","Qty/unit","Berat (g)"],b.l.map(l=>[nm(l.c),N(l.q)+" "+(S.it[l.c]?.u||"pcs"),N(S.it[l.c]?.u=="g"?l.q:l.q*(S.it[l.c]?.w||0),3)]))}<p>Berat FG otomatis: <b>${N(wt(b),3)} g</b> (FR-06) ${b.st=="sample"?Bt("bom|"+i,"Aktifkan setelah validasi sample"):""}</p></div>`).join("")+`<div class=card><h3>Routing standar</h3>${T(["Work center","Lead time","Jam/unit","Kapasitas/hari","Tarif/jam"],S.rt.map(r=>[r.wc,r.lt+" hari",r.h,r.cap+" jam",R(r.rate)]))}</div>`;
+  },
+  mrp(){
+    return S.so.map(s=>{
+      const p=s.plan,late=p&&p.pd>s.due,hasBom=S.bom.some(b=>b.item==s.item);
+      return `<div class=card><h3>${s.id} · ${s.cust} · ${s.q} × ${nm(s.item)} <span class=mu>due ${s.due}</span> ${s.billed?tag("Sudah Ditagih","ok"):""}</h3>
+      ${hasBom?Bt("mrp|"+s.id,p?"Jalankan ulang MRP":"Jalankan MRP"):`<span class=mu>Tidak ada BOM untuk ${s.item}</span>`}
+      ${p&&p.need&&!p.spk?Bt("mk|"+s.id,"Buat SPK","s"):""}
+      ${p&&p.spk?tag("SPK "+p.spk,"ok"):""}
+      ${p?`<p>Kebutuhan produksi: <b>${p.need}</b> pcs (stok FG ${on(s.item)}) · Durasi ${p.dur} hari · Promise date <b>${p.pd}</b> ${tag(late?"Terlambat dari due date":"Sesuai due date",late?"er":"ok")} ${tag(p.ok?"Kapasitas cukup":"Kapasitas melebihi lead time standar, jadwal diperpanjang",p.ok?"ok":"er")}</p>${T(["Material","Butuh","Tersedia (MM)","Kurang"],p.req.map(r=>[nm(r.c),N(r.n),N(r.a),r.sh?tag(N(r.sh)+" → PR","er"):tag("OK","ok")]))}`:""}</div>`;
+    }).join("");
+  },
+  spk(){
+    const lbl=s=>s.st=="Planned"?"Rilis SPK (reservasi)":s.st=="Released"?"Goods Issue material (IF-05a)":s.st=="Produksi"?(s.sg.some(g=>!g.done)?"Konfirmasi tahap "+S.rt[s.sg.findIndex(g=>!g.done)].wc:"Terima FG & Buat Serial MM (IF-05b)"):"";
+    return S.spk.map(s=>`<div class=card><h3>${s.id} · ${nm(s.item)} × ${s.q} ${tag(s.st,s.st=="Selesai"?"ok":"")} <span class=mu>${s.so}</span></h3>${stp(s)}<p>Material ${R(s.mat)} · Upah ${R(s.lab)} · Total ${R(s.mat+s.lab)}</p>${T(["Material direservasi","Qty"],s.req.map(r=>[nm(r.c),N(r.q)]))}${s.st!="Selesai"?Bt("adv|"+s.id,lbl(s)):""}</div>`).join("")||`<div class=card>Belum ada SPK. Jalankan MRP lalu klik Buat SPK.</div>`;
+  },
+  jur(){
+    return S.j.slice().reverse().map(j=>`<div class=card><h3>${j.id} · ${j.dt} ${tag(j.src,"bl")} <span class=mu>${j.ref} · ${j.memo}</span></h3>${T(["Akun","Debit","Kredit"],j.l.map(l=>[l.a+" "+ACC[l.a],l.d?R(l.d):"",l.c?R(l.c):""]))}</div>`).join("");
+  },
+  arap(){
+    return `<div class=card><h3>Piutang (AR — IF-08)</h3>${T(["Invoice","SO","Customer","Jumlah","Jatuh tempo","Status"],S.ar.map(a=>[a.id,a.so,a.cust,R(a.amt),a.due,a.paid?tag("Lunas","ok"):Bt("pay|"+a.id,"Terima pembayaran")]))}</div>
+    <div class=card><h3>Utang (AP) dan Three-Way Match (IF-06)</h3>${T(["AP / GR","PO","PO×GR","Invoice vendor","Status",""],S.ap.map(a=>[a.id,a.po,R(a.exp),R(a.amt),tag(a.st,a.st=="Lunas"||a.st=="Terposting"?"ok":a.st=="Selisih"?"er":""),a.st=="Belum dicocokkan"||a.st=="Selisih"?Bt("match|"+a.id,"Cocokkan & posting"):a.st=="Terposting"?Bt("payap|"+a.id,"Bayar"):""]))}</div>`;
+  },
+  lap(){
+    const ids=Object.keys(ACC),B=a=>bal(a),rev=-B(4000),exp=B(5000),ni=rev-exp,as=[1100,1200,1300,1310,1320].map(a=>[a+" "+ACC[a],R(B(a))]),li=[2100,2110,2300].map(a=>[a+" "+ACC[a],R(-B(a))]);
+    const ag=[0,0,0];S.ar.filter(a=>!a.paid).forEach(a=>{const d=(new Date()-new Date(a.due))/864e5;ag[d<=0?0:d<=30?1:2]+=a.amt});
+    return `<div class=two><div class=card><h3>Trial balance</h3>${T(["Akun","Debit","Kredit"],ids.map(a=>[a+" "+ACC[a],B(a)>0?R(B(a)):"",B(a)<0?R(-B(a)):""]))}</div><div><div class=card><h3>Laba rugi</h3>${T(["Pos","Nilai"],[["Pendapatan",R(rev)],["HPP",R(exp)],["<b>Laba bersih</b>","<b>"+R(ni)+"</b>"]])}</div>
+    <div class=card><h3>Neraca</h3>${T(["Aset","Nilai"],as)}${T(["Kewajiban & ekuitas","Nilai"],li.concat([["3000 Modal",R(-B(3000))],["Laba berjalan",R(ni)]]))}</div></div></div>
+    <div class=two><div class=card><h3>Aging AR</h3>${T(["Belum jatuh tempo","1–30 hari","> 30 hari"],[[R(ag[0]),R(ag[1]),R(ag[2])]])}</div><div class=card><h3>Laporan on-hand: produksi vs marketing (FR-20)</h3>${T(["FG","On-hand (MM/PP)","Dialokasikan SO (SD)","Bebas"],Object.keys(S.it).filter(c=>c.startsWith("FG")).map(c=>{const al=S.so.filter(s=>s.item==c&&!s.billed).reduce((a,s)=>a+s.q,0);return[nm(c),N(on(c)),N(al),N(on(c)-al)]}))}</div></div>`;
+  }
+};
+
+const TABS={dash:["▦","Dashboard"],int:["⇄","Integrasi MM/SD"],bom:["⚖","BOM & Routing"],mrp:["◎","MRP"],spk:["⚙","SPK Produksi"],jur:["≡","Jurnal"],arap:["₪","AR / AP"],lap:["▤","Laporan"]};
+let tab="dash";
+const GR=[["",["dash"]],["Production Planning",["bom","mrp","spk"]],["Finance & Accounting",["jur","arap","lap"]],["Integrasi",["int"]]];
+const bd=k=>{const n={mrp:S.so.filter(s=>!s.plan&&!s.billed).length,spk:S.spk.filter(s=>s.st!="Selesai").length,arap:S.ar.filter(a=>!a.paid).length+S.ap.filter(a=>a.st!="Lunas").length,int:S.pr.filter(p=>p.st=="Usulan").length}[k];return n?`<i class=n>${n}</i>`:""};
+function hint(){
+  const rd=S.so.find(s=>!s.billed&&s.plan&&on(s.item)>=s.q),sp=S.spk.find(s=>s.st!="Selesai"),mk=S.so.find(s=>s.plan&&s.plan.need&&!s.plan.spk),so=S.so.find(s=>!s.plan&&!s.billed);
+  const h=rd?["Barang jadi "+rd.id+" siap ditagih di SD","int","Ke Integrasi"]:sp?["SPK "+sp.id+" sedang berjalan ("+sp.st+")","spk","Lanjutkan SPK"]:mk?["Buat SPK untuk "+mk.id,"mrp","Buka MRP"]:so?["SO "+so.id+" belum direncanakan","mrp","Jalankan MRP"]:["Semua order sudah diproses","int","Sinkronkan MM & SD"];
+  return `<div class=hint><div><small class=mu>LANGKAH BERIKUTNYA</small><br><b>${h[0]}</b></div><span style="margin-left:auto">${Bt("tab|"+h[1],h[2])}</span></div>`;
+}
+function stp(s){const L=["Rilis","Issue","R&D","Molding","Produksi","FG"],p=s.st=="Planned"?0:s.st=="Released"?1:s.st=="Selesai"?6:2+s.sg.filter(g=>g.done).length;return `<div class=stp>${L.map((l,i)=>`<span class="${i<p?"d":i==p?"c":""}">${i<p?"✓ ":""}${l}</span>`).join("")}</div>`}
+function toggleTheme(){const d=document.documentElement;d.dataset.theme=(d.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))=="dark"?"light":"dark"}
+function render(){
+  $("nav").innerHTML=GR.map(g=>(g[0]?`<div class=gl>${g[0]}</div>`:"")+g[1].map(k=>`<button data-a="tab|${k}" class="${k==tab?"on":""}"><span>${TABS[k][0]}</span>${TABS[k][1]}${bd(k)}</button>`).join("")).join("");
+  $("pt").textContent=TABS[tab][1];
+  $("m").innerHTML=P[tab]();
+  updateConnUi();
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const[f,...a]=b.dataset.a.split("|");
+  try{
+    const res=ACT[f](...a);
+    if(res&&typeof res.then==="function")await res;
+  }catch(x){toast(x.message)}
+  save();render();
+});
+render();
+syncFromApi(true,false);
+startAutoPolling();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AUTO_SYNC)syncFromApi(true,true)});
+</script></body></html>
